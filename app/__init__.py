@@ -21,13 +21,14 @@ def create_app(config: type[Config] = Config) -> Flask:
 
     app.register_blueprint(api)
 
+    from app.db_commands import init_db_command
     from app.ingest.cli import ingest_command
 
+    app.cli.add_command(init_db_command)
     app.cli.add_command(ingest_command)
 
-    with app.app_context():
-        from app import models  # noqa: F401  (registers the models with SQLAlchemy)
+    from app import models  # noqa: F401  (registers the models with SQLAlchemy)
 
-        db.create_all()  # replaced by proper migrations in a later step
-
+    # Tables are created by `flask init-db`, not here: every gunicorn worker runs this
+    # factory, and concurrent CREATE TABLE statements collide on PostgreSQL.
     return app
