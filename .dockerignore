@@ -1,0 +1,12 @@
+# Keep the build context small and secrets out of it.
+.git
+.github
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+tests
+claude-setup
+CLAUDE.md
