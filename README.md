@@ -1,5 +1,7 @@
 # Sähkövahti
 
+[![CI](https://github.com/onniytikka/sahkovahti/actions/workflows/ci.yml/badge.svg)](https://github.com/onniytikka/sahkovahti/actions/workflows/ci.yml)
+
 A small backend service for Finnish spot electricity prices. It fetches the hourly
 Nord Pool day-ahead prices for Finland, stores them in PostgreSQL, and answers practical
 questions through a REST API, such as *"when are the cheapest three hours to charge
@@ -25,9 +27,12 @@ With Docker:
 
 ```bash
 docker compose up --build -d
-docker compose exec api flask --app app ingest   # fetch today + tomorrow from Elering
+docker compose logs ingest                       # prices are fetched at start, then hourly
 curl http://localhost:8000/health
 ```
+
+To fetch prices immediately without waiting for the next hourly run, use
+`docker compose exec api flask --app app ingest`.
 
 ## API
 
@@ -86,6 +91,7 @@ tests/               pytest tests
 
 - [x] Project skeleton, `/health`, tests, Docker Compose, CI
 - [x] Fetch and store prices from Elering, without duplicates (`flask ingest`)
+- [x] Scheduled ingest: an `ingest` service in Docker Compose runs it hourly
 - [x] `GET /prices?date=` and `GET /cheapest?hours=`
 - [ ] Prometheus metrics at `/metrics`
 - [ ] `POST /ask`: an AI agent that answers questions using the API as its tools

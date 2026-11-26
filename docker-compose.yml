@@ -24,6 +24,26 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      # The slim image has no curl, so use Python's standard library.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Fetches prices hourly. Ingest is idempotent, so re-running it is harmless, and
+  # tomorrow's prices (published around 14:00 Finnish time) appear within an hour.
+  ingest:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://sahkovahti:sahkovahti@db:5432/sahkovahti
+    command: ["sh", "-c", "while true; do flask --app app ingest; sleep 3600; done"]
+    # Forwards SIGTERM so `docker compose down` stops the loop at once.
+    init: true
+    depends_on:
+      # Waiting for a healthy API means its create_all() has already made the tables.
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:
