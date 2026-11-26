@@ -100,3 +100,7 @@ tests/               pytest tests
 
 Developed with AI-assisted tooling (Claude). I designed the scope, reviewed and ran every
 change, and can explain each part of the code.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
